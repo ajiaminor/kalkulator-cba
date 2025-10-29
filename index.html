@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Cost Benefit Analysis (CBA)</title>
+    <!-- Memuat Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat font Inter --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-50; /* Latar belakang lebih cerah */
+        }
+
+        /* Styling kustom untuk input */
+        .input-label {
+            @apply block text-sm font-medium text-gray-700 mb-1;
+        }
+        .input-field {
+            @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-right transition-all duration-200; /* Sudut lebih bulat */
+        }
+        
+        /* Styling untuk card output */
+        .output-card {
+            @apply bg-white rounded-xl shadow-lg; /* Sudut lebih bulat, bayangan lebih besar */
+        }
+        .output-row {
+            @apply flex justify-between items-center py-3 px-6 border-b border-gray-100; /* Padding konsisten */
+        }
+        .output-label {
+            @apply text-sm text-gray-600;
+        }
+        .output-value {
+            @apply text-base font-semibold text-gray-900;
+        }
+        .output-value.positive {
+            @apply text-green-600;
+        }
+        .output-value.negative {
+            @apply text-red-600;
+        }
+        .output-total {
+            @apply flex justify-between items-center py-3 px-4 mt-3 rounded-lg font-bold; /* Padding dan radius baru */
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl relative"> <!-- Menambahkan relative untuk posisi logo --><!-- LOGO POS INDONESIA --><div class="absolute top-4 right-4 md:top-8 md:right-8">
+            <img src="https://www.posindonesia.co.id/_next/image?url=https%3A%2F%2Fadmin-piol.posindonesia.co.id%2Fmedia%2FPosIND_Main%20Color.png&w=750&q=75" alt="Logo POS IND Logistik Indonesia" class="h-10 md:h-12 opacity-80">
+        </div>
+
+        <h1 class="text-4xl font-bold text-gray-900 mb-8 text-center tracking-tight">
+            Kalkulator Cost Benefit Analysis
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"> <!-- Gap lebih besar --><!-- ========== KOLOM INPUT ========== --><div class="space-y-8">
+                <form id="cba-form" onsubmit="return false;">
+                    <!-- Input Pendapatan --><div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4 text-blue-800 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            1. Input Pendapatan
+                        </h2>
+                        <div>
+                            <label for="nilai-proyek" class="input-label">Nilai Proyek (Termasuk PPN 1.1%)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                <input type="text" id="nilai-proyek" class="input-field pl-8" value="1500000" oninput="formatNumberInput(this); calculateCBA();">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Biaya Langsung --><div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4 text-blue-800 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                            2. Input Biaya Langsung
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="tarif-kbm" class="input-label">Biaya Transportasi (Tarif KBM)</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="tarif-kbm" class="input-field pl-8" value="1250000" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="biaya-pemasaran" class="input-label">Biaya Pemasaran Logistik</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-pemasaran" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="biaya-atm" class="input-label">Biaya ATM</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-atm" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="biaya-fotocopy" class="input-label">Pemakaian Fotocopy</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-fotocopy" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                             <div>
+                                <label for="biaya-rapat" class="input-label">Biaya Rapat</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-rapat" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                             <div>
+                                <label for="biaya-spj" class="input-label">Biaya SPJ</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-spj" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="biaya-k3" class="input-label">Biaya K3</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">Rp</span>
+                                    <input type="text" id="biaya-k3" class="input-field pl-8" value="0" oninput="formatNumberInput(this); calculateCBA();">
+                                </div>
+                            </div>
+                        </div>
+                        <!-- TOMBOL RESET DIHAPUS DARI SINI -->
+                    </div>
+
+                    <!-- Input Biaya Tidak Langsung (BARU) -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4 text-blue-800 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            3. Opsi Biaya Tidak Langsung
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="select-overhead" class="input-label">Biaya Overhead</label>
+                                <select id="select-overhead" class="input-field w-full text-left" onchange="calculateCBA()">
+                                    <option value="0.01" selected>1% (Default)</option>
+                                    <option value="0.03">3%</option>
+                                    <option value="0.05">5%</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="select-cof" class="input-label">Biaya Cost of Fund</label>
+                                <select id="select-cof" class="input-field w-full text-left" onchange="calculateCBA()">
+                                    <option value="0.0015" selected>0.15% (Default)</option>
+                                    <option value="0.01">1%</option>
+                                    <option value="0.02">2%</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- TOMBOL RESET DIPINDAHKAN KE SINI -->
+                    <button type="button" id="reset-btn" class="mt-8 w-full bg-red-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-600 transition duration-200 ease-in-out transform hover:-translate-y-0.5 shadow-sm hover:shadow-md">
+                        Reset Form
+                    </button>
+                </form>
+            </div>
+
+            <!-- ========== KOLOM OUTPUT ========== --><div class="space-y-8">
+                
+                <!-- Ringkasan Pendapatan --><div class="output-card overflow-hidden"> <!-- overflow-hidden untuk total box --><h2 class="text-xl font-semibold mb-2 text-green-700 flex items-center p-6 border-b border-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                        Ringkasan Pendapatan
+                    </h2>
+                    <div class="output-row">
+                        <span class="output-label">Nilai Proyek (Inc. PPN 1.1%)</span>
+                        <span id="out-nilai-proyek" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span class="output-label">PPN 1.1%</span>
+                        <span id="out-ppn-pendapatan" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-total bg-green-50 rounded-none p-6"> <!-- Dibuat full-width di bawah kartu --><span class="text-green-800">Dasar Pengenaan Pajak (DPP)</span>
+                        <span id="out-dpp-pendapatan" class="text-green-800">Rp 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Biaya --><div class="output-card overflow-hidden">
+                    <h2 class="text-xl font-semibold mb-2 text-red-700 flex items-center p-6 border-b border-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
+                        </svg>
+                        Ringkasan Biaya
+                    </h2>
+                    <div class="output-row">
+                        <span class="output-label">Jumlah Biaya Langsung</span>
+                        <span id="out-total-biaya-langsung" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span id="label-overhead" class="output-label">Overhead (1% dari Biaya Langsung)</span>
+                        <span id="out-overhead" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span id="label-cof" class="output-label">Cost of Fund (0.15% dari Biaya Langsung)</span>
+                        <span id="out-cof" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row font-medium">
+                        <span class="output-label">Jumlah Biaya Tidak Langsung</span>
+                        <span id="out-total-biaya-tidak-langsung" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-total bg-red-50 rounded-none p-6">
+                        <span class="text-red-800">Total Biaya Proyek</span>
+                        <span id="out-total-biaya-proyek" class="text-red-800">Rp 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Analisis Profitabilitas --><div class="output-card overflow-hidden">
+                    <h2 class="text-xl font-semibold mb-2 text-blue-800 flex items-center p-6 border-b border-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                        </svg>
+                        Analisis Profitabilitas
+                    </h2>
+                    <div class="output-row">
+                        <span class="output-label">DPP Pendapatan</span>
+                        <span id="out-profit-dpp" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span class="output-label">Total Biaya Proyek</span>
+                        <span id="out-profit-biaya" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-total bg-gray-100 rounded-none p-6">
+                        <span>Laba / Rugi</span>
+                        <span id="out-laba" class="output-value">Rp 0,00</span>
+                    </div>
+                    
+                    <!-- KPI Utama: Persentase Laba (DIKEMBALIKAN KE SINI) -->
+                    <div class="p-6 text-center">
+                        <div id="persen-box" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow-md transition-all duration-300">
+                            <span class="text-lg font-medium block opacity-90">Persentase Laba</span>
+                            <span id="out-persentase-laba" class="text-4xl font-bold block mt-1">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Biaya KBM --><div class="output-card overflow-hidden">
+                    <h2 class="text-xl font-semibold mb-2 text-slate-700 flex items-center p-6 border-b border-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2 2h8a1 1 0 001-1z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h2a1 1 0 001-1V7a1 1 0 00-1-1h-2v10z" />
+                        </svg>
+                        Detail Biaya KBM (Transportasi)
+                    </h2>
+                    <div class="output-row">
+                        <span class="output-label">Tarif KBM (Inc. PPN 1.1%)</span>
+                        <span id="out-kbm-tarif" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span class="output-label">DPP Biaya KBM</span>
+                        <span id="out-kbm-dpp" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span class="output-label">PPN 1.1% (Kredit)</span>
+                        <span id="out-kbm-ppn" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-row">
+                        <span class="output-label">PPh 23 (2% dari DPP)</span>
+                        <span id="out-kbm-pph23" class="output-value">Rp 0,00</span>
+                    </div>
+                    <div class="output-total bg-gray-50 rounded-none p-6">
+                        <span>Biaya KBM yang Dibayarkan (DPP - PPh 23)</span>
+                        <span id="out-kbm-dibayar" class="output-value">Rp 0,00</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTS ---
+        const PPN_RATE_REVENUE = 1.011; // 100 / 101.1 -> 1 / 1.011
+        const PPN_RATE_KBM = 1.011;
+        const PPH23_RATE_KBM = 0.02; // 2%
+        // RATE OVERHEAD & COF DIHAPUS, KARENA DIAMBIL DARI DROPDOWN
+
+        // --- HELPER FUNCTIONS ---
+
+        /**
+         * Mengubah string angka (misal "1.250.000") menjadi angka (1250000)
+         */
+        function parseNumber(value) {
+            return parseFloat(value.replace(/[^0-9,-]/g, '').replace(',', '.')) || 0;
+        }
+
+        /**
+         * Memformat angka menjadi format mata uang IDR
+         */
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        /**
+         * Memformat input pengguna agar memiliki pemisah ribuan saat diketik
+         */
+        function formatNumberInput(input) {
+            let value = input.value;
+            let number = parseNumber(value);
+            // Cek jika input adalah string kosong, jangan format jadi 0
+            if (value.trim() === '') {
+                input.value = '';
+                return;
+            }
+            // Format angka
+            let formatted = new Intl.NumberFormat('id-ID').format(number);
+            input.value = formatted;
+        }
+
+        /**
+         * Mengambil nilai dari semua input form
+         */
+        function getInputValues() {
+            return {
+                nilaiProyek: parseNumber(document.getElementById('nilai-proyek').value),
+                tarifKBM: parseNumber(document.getElementById('tarif-kbm').value),
+                biayaPemasaran: parseNumber(document.getElementById('biaya-pemasaran').value),
+                biayaATM: parseNumber(document.getElementById('biaya-atm').value),
+                biayaFotocopy: parseNumber(document.getElementById('biaya-fotocopy').value),
+                biayaRapat: parseNumber(document.getElementById('biaya-rapat').value),
+                biayaSPJ: parseNumber(document.getElementById('biaya-spj').value),
+                biayaK3: parseNumber(document.getElementById('biaya-k3').value),
+            };
+        }
+
+        // --- MAIN CALCULATION FUNCTION ---
+
+        function calculateCBA() {
+            const inputs = getInputValues();
+
+            // Ambil nilai rate dari dropdown baru
+            const overheadRate = parseFloat(document.getElementById('select-overhead').value);
+            const cofRate = parseFloat(document.getElementById('select-cof').value);
+
+            // 1. Perhitungan Pendapatan
+            const dppPendapatan = inputs.nilaiProyek / PPN_RATE_REVENUE;
+            const ppnPendapatan = inputs.nilaiProyek - dppPendapatan;
+
+            // 2. Perhitungan Biaya Langsung
+            const totalBiayaLangsung = inputs.tarifKBM +
+                                        inputs.biayaPemasaran +
+                                        inputs.biayaATM +
+                                        inputs.biayaFotocopy +
+                                        inputs.biayaRapat +
+                                        inputs.biayaSPJ +
+                                        inputs.biayaK3;
+
+            // 3. Perhitungan Biaya Tidak Langsung
+            const overhead = totalBiayaLangsung * overheadRate; // Menggunakan rate dari dropdown
+            const costOfFund = totalBiayaLangsung * cofRate; // Menggunakan rate dari dropdown
+            const totalBiayaTidakLangsung = overhead + costOfFund;
+
+            // 4. Perhitungan Total Biaya
+            const totalBiayaProyek = totalBiayaLangsung + totalBiayaTidakLangsung;
+
+            // 5. Perhitungan Profitabilitas
+            const laba = dppPendapatan - totalBiayaProyek;
+            const persentaseLaba = (dppPendapatan === 0) ? 0 : (laba / dppPendapatan);
+
+            // 6. Perhitungan Detail KBM
+            const dppKBM = inputs.tarifKBM / PPN_RATE_KBM;
+            const ppnKBM = inputs.tarifKBM - dppKBM;
+            const pph23KBM = dppKBM * PPH23_RATE_KBM;
+            const biayaKBMdibayar = dppKBM - pph23KBM;
+
+            // --- UPDATE UI ---
+            updateUI({
+                nilaiProyek: inputs.nilaiProyek,
+                dppPendapatan,
+                ppnPendapatan,
+                totalBiayaLangsung,
+                overhead,
+                costOfFund,
+                totalBiayaTidakLangsung,
+                totalBiayaProyek,
+                laba,
+                persentaseLaba,
+                tarifKBM: inputs.tarifKBM,
+                dppKBM,
+                ppnKBM,
+                pph23KBM,
+                biayaKBMdibayar,
+                selectedOverheadRate: overheadRate, // Kirim rate terpilih ke UI
+                selectedCofRate: cofRate // Kirim rate terpilih ke UI
+            });
+        }
+
+        /**
+         * Memperbarui semua elemen output di UI
+         */
+        function updateUI(results) {
+            // Ringkasan Pendapatan
+            document.getElementById('out-nilai-proyek').innerText = formatCurrency(results.nilaiProyek);
+            document.getElementById('out-ppn-pendapatan').innerText = formatCurrency(results.ppnPendapatan);
+            document.getElementById('out-dpp-pendapatan').innerText = formatCurrency(results.dppPendapatan);
+
+            // Ringkasan Biaya
+            document.getElementById('out-total-biaya-langsung').innerText = formatCurrency(results.totalBiayaLangsung);
+            
+            // Update label dinamis berdasarkan pilihan dropdown
+            const overheadLabel = document.getElementById('label-overhead');
+            const overheadPercent = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(results.selectedOverheadRate);
+            overheadLabel.innerText = `Overhead (${overheadPercent} dari Biaya Langsung)`;
+            
+            const cofLabel = document.getElementById('label-cof');
+            const cofPercent = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(results.selectedCofRate);
+            cofLabel.innerText = `Cost of Fund (${cofPercent} dari Biaya Langsung)`;
+
+            document.getElementById('out-overhead').innerText = formatCurrency(results.overhead);
+            document.getElementById('out-cof').innerText = formatCurrency(results.costOfFund);
+            document.getElementById('out-total-biaya-tidak-langsung').innerText = formatCurrency(results.totalBiayaTidakLangsung);
+            document.getElementById('out-total-biaya-proyek').innerText = formatCurrency(results.totalBiayaProyek);
+
+            // Analisis Profitabilitas
+            document.getElementById('out-profit-dpp').innerText = formatCurrency(results.dppPendapatan);
+            document.getElementById('out-profit-biaya').innerText = formatCurrency(results.totalBiayaProyek);
+            
+            const labaEl = document.getElementById('out-laba');
+            labaEl.innerText = formatCurrency(results.laba);
+            labaEl.classList.toggle('positive', results.laba >= 0);
+            labaEl.classList.toggle('negative', results.laba < 0);
+
+            const persenEl = document.getElementById('out-persentase-laba');
+            persenEl.innerText = `${(results.persentaseLaba * 100).toFixed(2)}%`;
+
+            // Logika baru untuk mengubah warna kotak KPI utama
+            const persenBoxEl = document.getElementById('persen-box');
+            // Hapus kelas gradien sebelumnya
+            persenBoxEl.classList.remove('from-blue-500', 'to-blue-600', 'from-green-500', 'to-green-600', 'from-red-500', 'to-red-600');
+
+            if (results.laba > 0) {
+                persenBoxEl.classList.add('from-green-500', 'to-green-600');
+            } else if (results.laba < 0) {
+                persenBoxEl.classList.add('from-red-500', 'to-red-600');
+            } else {
+                persenBoxEl.classList.add('from-blue-500', 'to-blue-600');
+            }
+
+            // Detail KBM
+            document.getElementById('out-kbm-tarif').innerText = formatCurrency(results.tarifKBM);
+            document.getElementById('out-kbm-dpp').innerText = formatCurrency(results.dppKBM);
+            document.getElementById('out-kbm-ppn').innerText = formatCurrency(results.ppnKBM);
+            document.getElementById('out-kbm-pph23').innerText = formatCurrency(results.pph23KBM);
+            document.getElementById('out-kbm-dibayar').innerText = formatCurrency(results.biayaKBMdibayar);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inisialisasi format angka pada input yang sudah ada nilainya
+            document.querySelectorAll('#cba-form input[type="text"]').forEach(input => {
+                if (input.value) {
+                    formatNumberInput(input);
+                }
+            });
+            // Hitung pertama kali saat halaman dimuat
+            calculateCBA();
+        });
+
+        // Reset button
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            document.getElementById('cba-form').reset();
+            // Set nilai default kembali setelah reset
+            document.getElementById('nilai-proyek').value = '0';
+            document.getElementById('tarif-kbm').value = '0';
+            
+            // Reset dropdown ke nilai default
+            document.getElementById('select-overhead').value = "0.01";
+            document.getElementById('select-cof').value = "0.0015";
+
+            // Hitung ulang
+            calculateCBA();
+        });
+
+    </script>
+</body>
+</html>
+
+
+
+
+
